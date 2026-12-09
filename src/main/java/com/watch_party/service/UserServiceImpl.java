@@ -1,15 +1,15 @@
 package com.watch_party.service;
 
+import com.watch_party.common.exception.EmailAlreadyExistsException;
+import com.watch_party.common.exception.UserNotFoundException;
 import com.watch_party.dto.UserCreateRequest;
 import com.watch_party.dto.UserResponse;
 import com.watch_party.dto.UserUpdateRequest;
 import com.watch_party.entity.User;
 import com.watch_party.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 import org.springframework.transaction.annotation.Transactional;
 
 
@@ -28,10 +28,9 @@ public class UserServiceImpl implements UserService {
     public UserResponse createUser(UserCreateRequest request){
 
         if(userRepository.existsByEmail(request.getEmail())){
-            throw new RuntimeException("Email already exist...!");
+            throw new EmailAlreadyExistsException("Email already exist"  + request.getEmail());
         }
 
-//        DTO to entity mapping
         User user = new User();
         user.setUsername(request.getUsername());
         user.setEmail(request.getEmail());
@@ -58,9 +57,8 @@ public class UserServiceImpl implements UserService {
 
         User user = userRepository.findById(id)
                 .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND,
-                                "User not found"
+                        new UserNotFoundException(
+                                "User not found with id: " + id
                         ));
 
         return mapToResponse(user);
@@ -86,17 +84,15 @@ public class UserServiceImpl implements UserService {
 
         User user = userRepository.findById(id)
                 .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND,
-                                "User not found"
+                        new UserNotFoundException(
+                                "User not found with id: " + id
                         ));
 
         if (userRepository.existsByEmailAndIdNot(
                 request.getEmail(), id)) {
 
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Email already registered"
+            throw new EmailAlreadyExistsException(
+                    "Email already registered"+request.getEmail()
             );
         }
 
@@ -115,16 +111,14 @@ public class UserServiceImpl implements UserService {
 
         User user = userRepository.findById(id)
                 .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND,
-                                "User not found"
+                        new UserNotFoundException(
+
+                                "User not found with id: " + id
                         ));
 
         userRepository.delete(user);
     }
 
-
-    // Reusable Entity-to-DTO mapper
     private UserResponse mapToResponse(User user) {
 
         UserResponse response = new UserResponse();
