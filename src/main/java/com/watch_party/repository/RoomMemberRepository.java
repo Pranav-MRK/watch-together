@@ -12,4 +12,9 @@ public interface RoomMemberRepository
     boolean existsByRoomAndUser(Room room, User user);
 
     long countByRoomAndStatus(Room room, MembershipStatus status);
+    boolean existsByRoomAndUserAndStatus(
+            Room room,
+            User user,
+            MembershipStatus status
+    );
 }
